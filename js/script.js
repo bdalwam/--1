@@ -1,0 +1,12 @@
+document.addEventListener('DOMContentLoaded',()=>{
+  const menu=document.querySelector('.menu-toggle'), nav=document.querySelector('.nav-links');
+  if(menu&&nav) menu.addEventListener('click',()=>{nav.classList.toggle('open');menu.setAttribute('aria-expanded',nav.classList.contains('open')?'true':'false')});
+  const theme=document.querySelector('#themeToggle');
+  if(theme){if(localStorage.getItem('galaxy-theme')==='dark')document.body.classList.add('dark');theme.addEventListener('click',()=>{document.body.classList.toggle('dark');localStorage.setItem('galaxy-theme',document.body.classList.contains('dark')?'dark':'light')})}
+  const search=document.querySelector('#menuSearch'), cards=[...document.querySelectorAll('.food-card')], filters=[...document.querySelectorAll('.filter-btn')];let category='all';
+  function filterMenu(){if(!cards.length)return;const q=(search?.value||'').trim().toLowerCase();let shown=0;cards.forEach(card=>{const ok=(category==='all'||card.dataset.category===category)&&card.dataset.name.toLowerCase().includes(q);card.hidden=!ok;if(ok)shown++});const empty=document.querySelector('#emptyState');if(empty)empty.hidden=shown!==0}
+  search?.addEventListener('input',filterMenu);filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(x=>x.classList.remove('active'));btn.classList.add('active');category=btn.dataset.filter;filterMenu()}));
+  document.querySelectorAll('.faq-question').forEach(btn=>btn.addEventListener('click',()=>btn.closest('.faq-item').classList.toggle('open')));
+  const form=document.querySelector('#bookingForm');
+  if(form)form.addEventListener('submit',e=>{e.preventDefault();let valid=true;const fields=[...form.querySelectorAll('[data-validate]')];fields.forEach(input=>{const error=form.querySelector(`[data-error="${input.name}"]`);let message='';if(!input.value.trim())message='This field is required.';else if(input.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim()))message='Enter a valid email address.';else if(input.name==='guests'&&(Number(input.value)<1||Number(input.value)>12))message='Choose between 1 and 12 guests.';if(error)error.textContent=message;if(message)valid=false});const status=document.querySelector('#formStatus');if(valid){status.textContent='Thank you! Your reservation request has been received (demo).';status.className='form-status success';form.reset()}else{status.textContent='Please check the highlighted fields.';status.className='form-status fail'}});
+});
